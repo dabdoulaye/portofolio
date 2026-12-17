@@ -1,0 +1,151 @@
+---
+import { SITE } from '@/config/site';
+import { otherLang, routes, useTranslations } from '@/i18n/utils';
+import type { Lang } from '@/i18n/ui';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  lang: Lang;
+  alternates: Partial<Record<Lang, string>>;
+}
+const { lang, alternates } = Astro.props;
+const t = useTranslations(lang);
+const other = otherLang(lang);
+const switchHref = alternates[other] ?? routes.home(other);
+
+const links = [
+  { href: routes.section(lang, 'projects'), label: t('nav.projects') },
+  { href: routes.section(lang, 'experience'), label: t('nav.experience') },
+  { href: routes.section(lang, 'stack'), label: t('nav.stack') },
+  { href: routes.blog(lang), label: t('nav.blog') },
+];
+---
+
+<header class="header">
+  <div class="bar container">
+    <a href={routes.home(lang)} class="logo" aria-label={`${SITE.name}, ${lang === 'fr' ? 'accueil' : 'home'}`}>
+      <span class="logo-mark" aria-hidden="true">{SITE.shortName}</span>
+      <span class="logo-name">{SITE.name}</span>
+    </a>
+
+    <nav aria-label={t('nav.menu')} class="nav" id="site-nav" popover="auto">
+      <ul role="list">
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <a class="lang" href={switchHref} hreflang={other} lang={other} title={t('lang.switch')}>
+        <span class="sr-only">{t('lang.switch')}</span>
+        <span aria-hidden="true">{other.toUpperCase()}</span>
+      </a>
+      <ThemeToggle label={t('theme.toggle')} />
+      <a class="cta" href={routes.section(lang, 'contact')}>{t('nav.contact')}</a>
+      <button class="burger" popovertarget="site-nav" aria-label={t('nav.menu')}>
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  // Ferme le menu mobile après un clic sur un lien
+  const nav = document.getElementById('site-nav');
+  nav?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a') && nav.matches(':popover-open')) nav.hidePopover();
+  });
+</script>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    background: color-mix(in oklch, var(--bg) 70%, transparent);
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    border-bottom: 1px solid var(--border);
+  }
+  .bar { display: flex; align-items: center; gap: var(--space-l); }
+  .logo { display: flex; align-items: center; gap: 0.65rem; font-weight: 600; letter-spacing: -0.01em; }
+  .logo-mark {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 0.65rem;
+    background: var(--grad);
+    color: oklch(0.15 0.01 270);
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+  .logo-name { font-size: 0.95rem; }
+
+  .nav { margin-inline: auto; }
+  .nav ul { display: flex; gap: 0.25rem; }
+  .nav a {
+    display: block;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-full);
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    transition: color var(--dur-fast), background var(--dur-fast);
+  }
+  .nav a:hover { color: var(--text); background: var(--surface); }
+
+  .actions { display: flex; align-items: center; gap: 0.4rem; }
+  .lang {
+    display: grid;
+    place-items: center;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-full);
+    font: 600 0.75rem var(--font-code);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    transition: color var(--dur-fast), border-color var(--dur-fast);
+  }
+  .lang:hover { color: var(--text); border-color: var(--border-strong); }
+  .cta {
+    padding: 0.55rem 1.05rem;
+    border-radius: var(--radius-full);
+    background: var(--text);
+    color: var(--bg);
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast);
+  }
+  .cta:hover { transform: translateY(-1px); opacity: 0.9; }
+
+  .burger { display: none; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-full); border: 1px solid var(--border); }
+  .burger span { display: block; width: 1rem; height: 1.5px; margin: 4px auto; background: currentColor; }
+
+  /* Desktop : le popover est neutralisé et la nav reste visible */
+  @media (min-width: 52rem) {
+    .nav[popover] { display: block; position: static; inset: auto; padding: 0; border: 0; background: none; overflow: visible; }
+  }
+
+  @media (max-width: 51.99rem) {
+    .logo-name { display: none; }
+    .cta { display: none; }
+    .burger { display: block; }
+    .actions { margin-left: auto; }
+    .nav[popover] {
+      position: fixed;
+      inset: calc(var(--header-h) + 0.5rem) var(--gutter) auto auto;
+      width: min(18rem, calc(100% - 2 * var(--gutter)));
+      margin: 0;
+      padding: 0.5rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-m);
+      background: var(--bg-elev);
+      box-shadow: var(--glow);
+      color: var(--text);
+    }
+    .nav ul { flex-direction: column; }
+    .nav a { padding: 0.75rem 1rem; font-size: 1rem; }
+  }
+</style>

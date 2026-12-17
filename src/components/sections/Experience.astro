@@ -1,0 +1,105 @@
+---
+import { getExperience } from '@/lib/content';
+import { formatMonth, useTranslations } from '@/i18n/utils';
+import type { Lang } from '@/i18n/ui';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Tag from '@/components/ui/Tag.astro';
+import SampleBadge from '@/components/ui/SampleBadge.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const jobs = await getExperience(lang);
+---
+
+<section class="section" id="experience" aria-labelledby="experience-title">
+  <div class="container">
+    <SectionHeading id="experience-title" eyebrow={t('experience.eyebrow')} title={t('experience.title')} lead={t('experience.lead')} />
+
+    <ol role="list" class="timeline">
+      {jobs.map((job) => (
+        <li class="item" data-reveal>
+          <div class="when mono">
+            <time datetime={job.data.start.toISOString().slice(0, 7)}>{formatMonth(job.data.start, lang)}</time>
+            <span aria-hidden="true"> — </span>
+            {job.data.end
+              ? <time datetime={job.data.end.toISOString().slice(0, 7)}>{formatMonth(job.data.end, lang)}</time>
+              : <span class="now">{t('experience.present')}</span>}
+          </div>
+          <div class="card">
+            <header>
+              <h3>{job.data.role}</h3>
+              <p class="company">
+                {job.data.company}
+                <span aria-hidden="true">·</span>
+                <span>{job.data.contract}</span>
+                <span aria-hidden="true">·</span>
+                <span>{job.data.location}</span>
+                {job.data.sample && <SampleBadge label={t('sample')} />}
+              </p>
+            </header>
+            <p class="summary">{job.data.summary}</p>
+            {job.data.highlights.length > 0 && (
+              <ul class="highlights">
+                {job.data.highlights.map((h) => <li>{h}</li>)}
+              </ul>
+            )}
+            <ul role="list" class="tags">
+              {job.data.stack.map((s) => <li><Tag label={s} /></li>)}
+            </ul>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .timeline { position: relative; display: grid; gap: var(--space-l); }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: calc(11rem + var(--space-xl) / 2);
+    top: 0.6rem;
+    bottom: 0.6rem;
+    width: 1px;
+    background: linear-gradient(var(--accent), var(--accent-2) 60%, transparent);
+  }
+  .item { display: grid; grid-template-columns: 11rem 1fr; gap: var(--space-xl); }
+  .when { position: relative; padding-top: 1.55rem; font-size: 0.82rem; color: var(--text-subtle); }
+  .when::after {
+    content: '';
+    position: absolute;
+    right: calc(-1 * var(--space-xl) / 2 - 0.35rem);
+    top: 1.75rem;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+  }
+  .now { color: var(--success); }
+  .card {
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-l);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: border-color var(--dur);
+  }
+  .card:hover { border-color: var(--border-strong); }
+  h3 { font-size: var(--step-1); letter-spacing: -0.02em; font-weight: 650; }
+  .company { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-top: 0.3rem; color: var(--text-muted); font-size: var(--step--1); }
+  .summary { color: var(--text-muted); }
+  .highlights { padding-left: 1.1rem; color: var(--text-muted); font-size: var(--step--1); display: grid; gap: 0.3rem; }
+  .highlights li::marker { color: var(--accent); }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+  @media (max-width: 48rem) {
+    .timeline::before { left: 0.35rem; }
+    .item { grid-template-columns: 1fr; gap: var(--space-xs); padding-left: var(--space-l); }
+    .when { padding-top: 0; }
+    .when::after { right: auto; left: calc(-1 * var(--space-l)); top: 0.3rem; }
+  }
+</style>

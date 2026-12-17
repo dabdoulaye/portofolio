@@ -1,0 +1,101 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Tag from '@/components/ui/Tag.astro';
+import SampleBadge from '@/components/ui/SampleBadge.astro';
+import { SITE } from '@/config/site';
+import { routes, useTranslations } from '@/i18n/utils';
+import type { Lang } from '@/i18n/ui';
+import { slugOf } from '@/lib/content';
+import { breadcrumbSchema } from '@/lib/schema';
+
+interface Props {
+  lang: Lang;
+  project: CollectionEntry<'projects'>;
+  hasTranslation: boolean;
+}
+const { lang, project, hasTranslation } = Astro.props;
+const t = useTranslations(lang);
+const slug = slugOf(project.id);
+const { Content } = await render(project);
+const { data } = project;
+const other = lang === 'fr' ? 'en' : 'fr';
+const alternates = { [lang]: routes.project(lang, slug), ...(hasTranslation ? { [other]: routes.project(other, slug) } : {}) };
+const crumbs = breadcrumbSchema([
+  { name: SITE.name, url: new URL(routes.home(lang), Astro.site).href },
+  { name: t('nav.projects'), url: new URL(routes.section(lang, 'projects'), Astro.site).href },
+  { name: data.title, url: new URL(routes.project(lang, slug), Astro.site).href },
+]);
+const creativeWork = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: data.title,
+  abstract: data.summary,
+  dateCreated: String(data.year),
+  inLanguage: lang,
+  keywords: data.stack.join(', '),
+  creator: { '@id': `${SITE.url}/#person` },
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${data.title} — ${SITE.name}`}
+  description={data.summary}
+  alternates={alternates}
+  type="article"
+  jsonLd={[crumbs, creativeWork]}
+>
+  <article class="container project" style={`--card-accent:${data.accent}`}>
+    <a class="back" href={routes.section(lang, 'projects')}>← {t('projects.back')}</a>
+    <header class="head">
+      <p class="meta mono">{data.category} · {data.year} {data.sample && <SampleBadge label={t('sample')} />}</p>
+      <h1>{data.title}</h1>
+      <p class="summary">{data.summary}</p>
+      <dl class="facts">
+        <div><dt>{t('projects.role')}</dt><dd>{data.role}</dd></div>
+        <div><dt>{t('projects.year')}</dt><dd>{data.year}</dd></div>
+        <div>
+          <dt>{t('projects.stack')}</dt>
+          <dd><ul role="list" class="tags">{data.stack.map((s) => <li><Tag label={s} /></li>)}</ul></dd>
+        </div>
+      </dl>
+      {(data.links.live || data.links.repo) && (
+        <p class="links">
+          {data.links.live && <a href={data.links.live} rel="noopener" target="_blank">{t('projects.live')} ↗</a>}
+          {data.links.repo && <a href={data.links.repo} rel="noopener" target="_blank">{t('projects.repo')} ↗</a>}
+        </p>
+      )}
+    </header>
+    <div class="banner" aria-hidden="true"></div>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .project { padding-block: var(--space-2xl) var(--space-section); }
+  .back { display: inline-block; color: var(--text-muted); font-size: var(--step--1); margin-bottom: var(--space-xl); }
+  .back:hover { color: var(--text); }
+  .head { display: grid; gap: var(--space-m); max-width: 52rem; }
+  .meta { display: flex; align-items: center; gap: 0.5rem; color: var(--text-subtle); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  h1 { font-size: var(--step-4); letter-spacing: -0.04em; font-weight: 700; }
+  .summary { font-size: var(--step-1); color: var(--text-muted); }
+  .facts { display: flex; flex-wrap: wrap; gap: var(--space-l) var(--space-xl); margin-top: var(--space-s); }
+  .facts dt { color: var(--text-subtle); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  .facts dd { margin: 0.3rem 0 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .links { display: flex; gap: var(--space-l); }
+  .links a { color: var(--accent-text); }
+  .banner {
+    height: clamp(10rem, 6rem + 15vw, 22rem);
+    margin-block: var(--space-2xl);
+    border-radius: var(--radius-l);
+    border: 1px solid var(--border);
+    background:
+      radial-gradient(circle at 80% 20%, color-mix(in oklch, var(--card-accent) 60%, transparent), transparent 50%),
+      radial-gradient(circle at 10% 110%, color-mix(in oklch, var(--card-accent) 40%, transparent), transparent 55%),
+      var(--bg-elev);
+  }
+</style>

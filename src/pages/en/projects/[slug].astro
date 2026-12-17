@@ -1,0 +1,18 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ProjectView from '@/views/ProjectView.astro';
+import { getProjects, slugOf } from '@/lib/content';
+
+export const getStaticPaths = (async () => {
+  const [en, fr] = await Promise.all([getProjects('en'), getProjects('fr')]);
+  const frSlugs = new Set(fr.map((p) => slugOf(p.id)));
+  return en.map((project) => ({
+    params: { slug: slugOf(project.id) },
+    props: { project, hasTranslation: frSlugs.has(slugOf(project.id)) },
+  }));
+}) satisfies GetStaticPaths;
+
+const { project, hasTranslation } = Astro.props;
+---
+
+<ProjectView lang="en" project={project} hasTranslation={hasTranslation} />

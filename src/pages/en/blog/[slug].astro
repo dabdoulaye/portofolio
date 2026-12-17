@@ -1,0 +1,18 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PostView from '@/views/PostView.astro';
+import { getPosts, slugOf } from '@/lib/content';
+
+export const getStaticPaths = (async () => {
+  const [posts, others] = await Promise.all([getPosts('en'), getPosts('fr')]);
+  const otherSlugs = new Set(others.map((p) => slugOf(p.id)));
+  return posts.map((post) => ({
+    params: { slug: slugOf(post.id) },
+    props: { post, hasTranslation: otherSlugs.has(slugOf(post.id)) },
+  }));
+}) satisfies GetStaticPaths;
+
+const { post, hasTranslation } = Astro.props;
+---
+
+<PostView lang="en" post={post} hasTranslation={hasTranslation} />

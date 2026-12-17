@@ -1,0 +1,48 @@
+---
+import { SITE } from '@/config/site';
+import { useTranslations } from '@/i18n/utils';
+import type { Lang } from '@/i18n/ui';
+import Button from '@/components/ui/Button.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="resume container" id="cv" aria-labelledby="cv-title" data-reveal>
+  <div class="text">
+    <h2 id="cv-title">{t('cv.title')}</h2>
+    <p>{t('cv.lead')}</p>
+  </div>
+  <Button href={SITE.cv[lang]} icon="download" download>{t('cv.download')}</Button>
+</section>
+
+<style>
+  .resume {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-l);
+    padding: clamp(2rem, 1rem + 4vw, 3.5rem);
+    border-radius: var(--radius-l);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+  }
+  .resume::before {
+    content: '';
+    position: absolute;
+    inset: -40% -10% auto auto;
+    width: 30rem;
+    height: 30rem;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, var(--accent), transparent);
+    opacity: 0.45;
+  }
+  h2 { font-size: var(--step-3); letter-spacing: -0.03em; font-weight: 650; }
+  p { margin-top: var(--space-xs); color: var(--text-muted); }
+</style>

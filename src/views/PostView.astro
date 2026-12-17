@@ -1,0 +1,49 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/config/site';
+import { formatDate, routes, useTranslations } from '@/i18n/utils';
+import type { Lang } from '@/i18n/ui';
+import { slugOf } from '@/lib/content';
+import { articleSchema } from '@/lib/schema';
+
+interface Props {
+  lang: Lang;
+  post: CollectionEntry<'blog'>;
+  hasTranslation: boolean;
+}
+const { lang, post, hasTranslation } = Astro.props;
+const t = useTranslations(lang);
+const slug = slugOf(post.id);
+const { Content } = await render(post);
+const other = lang === 'fr' ? 'en' : 'fr';
+const url = new URL(routes.post(lang, slug), Astro.site).href;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${post.data.title} — ${SITE.name}`}
+  description={post.data.description}
+  alternates={{ [lang]: routes.post(lang, slug), ...(hasTranslation ? { [other]: routes.post(other, slug) } : {}) }}
+  type="article"
+  jsonLd={articleSchema({ lang, url, title: post.data.title, description: post.data.description, published: post.data.pubDate, updated: post.data.updatedDate })}
+>
+  <article class="container post">
+    <a class="back" href={routes.blog(lang)}>← {t('blog.back')}</a>
+    <time class="mono" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, lang)}</time>
+    <h1>{post.data.title}</h1>
+    <p class="desc">{post.data.description}</p>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .post { padding-block: var(--space-2xl) var(--space-section); max-width: 48rem; }
+  .back { display: block; color: var(--text-muted); font-size: var(--step--1); margin-bottom: var(--space-xl); }
+  .back:hover { color: var(--text); }
+  time { color: var(--text-subtle); font-size: 0.8rem; }
+  h1 { margin-top: var(--space-s); font-size: var(--step-4); letter-spacing: -0.04em; }
+  .desc { margin-block: var(--space-m) var(--space-2xl); font-size: var(--step-1); color: var(--text-muted); }
+</style>

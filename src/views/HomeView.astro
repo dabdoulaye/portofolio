@@ -1,0 +1,35 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/sections/Hero.astro';
+import Marquee from '@/components/sections/Marquee.astro';
+import Projects from '@/components/sections/Projects.astro';
+import Experience from '@/components/sections/Experience.astro';
+import Stack from '@/components/sections/Stack.astro';
+import Resume from '@/components/sections/Resume.astro';
+import Contact from '@/components/sections/Contact.astro';
+import { routes, useTranslations } from '@/i18n/utils';
+import type { Lang } from '@/i18n/ui';
+import { personSchema, profilePageSchema, serviceSchema, websiteSchema } from '@/lib/schema';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const url = new URL(routes.home(lang), Astro.site).href;
+---
+
+<BaseLayout
+  lang={lang}
+  title={t('meta.title')}
+  description={t('meta.description')}
+  alternates={{ fr: routes.home('fr'), en: routes.home('en') }}
+  type="profile"
+  jsonLd={[personSchema(lang), websiteSchema(lang), profilePageSchema(lang, url), serviceSchema(lang)]}
+>
+  <Hero lang={lang} />
+  <Marquee />
+  <Projects lang={lang} />
+  <Experience lang={lang} />
+  <Stack lang={lang} />
+  <Resume lang={lang} />
+  <Contact lang={lang} />
+</BaseLayout>
