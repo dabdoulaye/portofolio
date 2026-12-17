@@ -1,0 +1,22 @@
+---
+/** Signale un contenu d'exemple, à retirer quand le vrai contenu est en place. */
+interface Props { label: string }
+const { label } = Astro.props;
+---
+
+<span class="sample mono">{label}</span>
+
+<style>
+  .sample {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-full);
+    border: 1px dashed var(--warn);
+    color: var(--warn);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+</style>

@@ -1,0 +1,52 @@
+---
+/**
+ * Mots qui défilent dans le hero. Motion "vanilla" (pas de React) :
+ * le hero reste sans hydratation, ce qui garde le temps de blocage à zéro.
+ * Le premier mot est rendu côté serveur ; les lecteurs d'écran lisent la liste.
+ */
+interface Props { words: string[] }
+const { words } = Astro.props;
+---
+
+<span class="role-rotator" data-words={JSON.stringify(words)}>
+  <span class="sr-only">{words.join(', ')}</span>
+  <span class="track" aria-hidden="true">
+    <span class="word gradient-text">{words[0]}</span>
+  </span>
+</span>
+
+<script>
+  import { animate } from 'motion';
+
+  const ease = [0.22, 1, 0.36, 1] as const;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('.role-rotator').forEach((root) => {
+    const words: string[] = JSON.parse(root.dataset.words ?? '[]');
+    const track = root.querySelector<HTMLElement>('.track');
+    if (reduce || !track || words.length < 2) return;
+    let index = 0;
+
+    window.setInterval(() => {
+      if (document.hidden) return;
+      index = (index + 1) % words.length;
+      const current = track.querySelector<HTMLElement>('.word:last-child');
+      const next = document.createElement('span');
+      next.className = 'word gradient-text';
+      next.textContent = words[index];
+      track.append(next);
+
+      if (current) {
+        animate(current, { y: ['0em', '-0.6em'], opacity: [1, 0], filter: ['blur(0px)', 'blur(8px)'] }, { duration: 0.45, ease }).then(() =>
+          current.remove(),
+        );
+      }
+      animate(next, { y: ['0.6em', '0em'], opacity: [0, 1], filter: ['blur(8px)', 'blur(0px)'] }, { duration: 0.55, ease });
+    }, 2600);
+  });
+</script>
+
+<style>
+  .track { display: inline-grid; vertical-align: bottom; }
+  .track :global(.word) { grid-area: 1 / 1; display: inline-block; padding-bottom: 0.08em; }
+</style>

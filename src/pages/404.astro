@@ -1,0 +1,24 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import { getLangFromUrl, routes, useTranslations } from '@/i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<BaseLayout lang={lang} title={`404 — ${t('notfound.title')}`} description={t('notfound.lead')} alternates={{}} noindex>
+  <section class="container nf">
+    <p class="code mono gradient-text">404</p>
+    <h1>{t('notfound.title')}</h1>
+    <p>{t('notfound.lead')}</p>
+    <Button href={routes.home(lang)} icon="arrow">{t('notfound.home')}</Button>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf { min-height: 70svh; display: grid; place-content: center; justify-items: center; gap: var(--space-m); text-align: center; }
+  .code { font-size: clamp(5rem, 3rem + 10vw, 10rem); font-weight: 700; line-height: 1; letter-spacing: -0.06em; }
+  h1 { font-size: var(--step-3); }
+  p { color: var(--text-muted); }
+</style>

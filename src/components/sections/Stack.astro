@@ -1,0 +1,68 @@
+---
+import { skillGroups } from '@/data/skills';
+import { useTranslations } from '@/i18n/utils';
+import type { Lang } from '@/i18n/ui';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const levelLabel = {
+  fr: ['', 'Notions', 'Confirmé', 'Expert'],
+  en: ['', 'Familiar', 'Proficient', 'Expert'],
+}[lang];
+---
+
+<section class="section" id="stack" aria-labelledby="stack-title">
+  <div class="container">
+    <SectionHeading id="stack-title" eyebrow={t('stack.eyebrow')} title={t('stack.title')} lead={t('stack.lead')} />
+
+    <div class="groups" data-reveal-group>
+      {skillGroups.map((g) => (
+        <section class="group" data-reveal aria-labelledby={`skills-${g.id}`}>
+          <h3 id={`skills-${g.id}`}>{g.title[lang]}</h3>
+          <p class="desc">{g.description[lang]}</p>
+          <ul role="list" class="skills">
+            {g.skills.map((s) => (
+              <li>
+                <span>{s.name}</span>
+                <span class="level" title={levelLabel[s.level]}>
+                  <span class="sr-only">{levelLabel[s.level]}</span>
+                  {[1, 2, 3].map((n) => <i aria-hidden="true" class:list={{ on: n <= s.level }}></i>)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-m); }
+  .group {
+    display: grid;
+    align-content: start;
+    gap: var(--space-s);
+    padding: var(--space-l);
+    border-radius: var(--radius-l);
+    background: linear-gradient(180deg, var(--surface), transparent 140%);
+    border: 1px solid var(--border);
+  }
+  h3 { font-size: var(--step-1); letter-spacing: -0.02em; font-weight: 650; }
+  .desc { color: var(--text-muted); font-size: var(--step--1); }
+  .skills { display: grid; margin-top: var(--space-xs); }
+  .skills li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-s);
+    padding-block: 0.6rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.95rem;
+  }
+  .level { display: inline-flex; gap: 3px; }
+  .level i { width: 0.9rem; height: 0.3rem; border-radius: 2px; background: var(--border-strong); }
+  .level i.on { background: var(--grad); }
+</style>

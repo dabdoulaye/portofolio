@@ -1,0 +1,31 @@
+---
+import { SITE } from '@/config/site';
+import { useTranslations } from '@/i18n/utils';
+import type { Lang } from '@/i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container inner">
+    <p>© {year} {SITE.name}. {t('footer.rights')}</p>
+    <p class="built">{t('footer.built')}</p>
+    <ul role="list" class="links">
+      <li><a href={SITE.socials.github} rel="me noopener" target="_blank">GitHub</a></li>
+      <li><a href={SITE.socials.linkedin} rel="me noopener" target="_blank">LinkedIn</a></li>
+      <li><a href={`mailto:${SITE.email}`}>E-mail</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .footer { border-top: 1px solid var(--border); padding-block: var(--space-xl); color: var(--text-subtle); font-size: var(--step--1); }
+  .inner { display: flex; flex-wrap: wrap; gap: var(--space-s) var(--space-l); align-items: center; }
+  .built { margin-right: auto; }
+  .links { display: flex; gap: var(--space-l); }
+  .links a { transition: color var(--dur-fast); }
+  .links a:hover { color: var(--text); }
+</style>

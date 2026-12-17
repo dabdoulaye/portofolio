@@ -1,0 +1,75 @@
+---
+import { SITE } from '@/config/site';
+import { useTranslations } from '@/i18n/utils';
+import type { Lang } from '@/i18n/ui';
+import Button from '@/components/ui/Button.astro';
+import CopyEmail from '@/components/react/CopyEmail';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="section contact" id="contact" aria-labelledby="contact-title">
+  <div class="container inner" data-reveal-group>
+    <p class="eyebrow mono" data-reveal>{t('contact.eyebrow')}</p>
+    <h2 id="contact-title" data-reveal>{t('contact.title')}</h2>
+    <p class="lead" data-reveal>{t('contact.lead')}</p>
+    <div class="actions" data-reveal>
+      <CopyEmail client:visible email={SITE.email} copyLabel={t('contact.copy')} copiedLabel={t('contact.copied')} />
+      <Button href={`mailto:${SITE.email}`} icon="mail">{t('contact.write')}</Button>
+    </div>
+    <ul role="list" class="socials" data-reveal>
+      <li><a href={SITE.socials.linkedin} rel="me noopener" target="_blank">LinkedIn ↗</a></li>
+      <li><a href={SITE.socials.github} rel="me noopener" target="_blank">GitHub ↗</a></li>
+      <li><span>{SITE.location[lang]}</span></li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .contact { position: relative; isolation: isolate; text-align: center; overflow: hidden; }
+  .contact::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -18rem;
+    z-index: -1;
+    width: min(60rem, 120vw);
+    height: 30rem;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--accent), color-mix(in oklch, var(--accent-2) 40%, transparent) 55%, transparent);
+    opacity: 0.35;
+  }
+  .inner { display: grid; justify-items: center; gap: var(--space-m); }
+  .eyebrow { color: var(--accent-text); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; }
+  h2 { font-size: var(--step-5); font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
+  .lead { max-width: 38rem; color: var(--text-muted); font-size: var(--step-1); }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-s); margin-top: var(--space-m); }
+  .socials { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-l); margin-top: var(--space-l); color: var(--text-subtle); font-size: var(--step--1); }
+  .socials a:hover { color: var(--text); }
+
+  .actions :global(.copy-email) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.5rem 0.5rem 0.5rem 1.2rem;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    backdrop-filter: blur(8px);
+    transition: border-color var(--dur-fast);
+  }
+  .actions :global(.copy-email:hover) { border-color: var(--text-subtle); }
+  .actions :global(.copy-email__address) { font-size: 0.92rem; }
+  .actions :global(.copy-email__state) {
+    display: inline-grid;
+    min-width: 8.5rem;
+    padding: 0.45rem 0.8rem;
+    border-radius: var(--radius-full);
+    background: var(--bg-elev);
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+</style>

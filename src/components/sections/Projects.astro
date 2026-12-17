@@ -1,0 +1,159 @@
+---
+import { getProjects, slugOf } from '@/lib/content';
+import { routes, useTranslations } from '@/i18n/utils';
+import type { Lang } from '@/i18n/ui';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Tag from '@/components/ui/Tag.astro';
+import SampleBadge from '@/components/ui/SampleBadge.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const projects = (await getProjects(lang)).filter((p) => p.data.featured);
+---
+
+<section class="section" id="projects" aria-labelledby="projects-title">
+  <div class="container">
+    <SectionHeading id="projects-title" eyebrow={t('projects.eyebrow')} title={t('projects.title')} lead={t('projects.lead')} />
+
+    <ul role="list" class="bento" data-reveal-group>
+      {projects.map((p, i) => (
+        <li data-reveal class:list={['card', { wide: i === 0 }]} style={`--card-accent:${p.data.accent}`}>
+          <article>
+            <div class="cover" aria-hidden="true">
+              <span class="index mono">{String(i + 1).padStart(2, '0')}</span>
+              <div class="orb"></div>
+            </div>
+            <div class="body">
+              <p class="meta mono">
+                <span>{p.data.category}</span>
+                <span aria-hidden="true">·</span>
+                <span>{p.data.year}</span>
+                {p.data.sample && <SampleBadge label={t('sample')} />}
+              </p>
+              <h3>
+                <a href={routes.project(lang, slugOf(p.id))} class="stretched">{p.data.title}</a>
+              </h3>
+              <p class="summary">{p.data.summary}</p>
+              <ul role="list" class="tags">
+                {p.data.stack.slice(0, 5).map((s) => <li><Tag label={s} /></li>)}
+              </ul>
+            </div>
+            <span class="arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9" /></svg>
+            </span>
+          </article>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  // Halo lumineux qui suit le pointeur (variables CSS, aucun re-rendu)
+  document.querySelectorAll<HTMLElement>('.bento > .card').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
+  });
+</script>
+
+<style>
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-m);
+  }
+  .card {
+    --mx: 50%;
+    --my: 0%;
+    position: relative;
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: border-color var(--dur), transform var(--dur) var(--ease-out);
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    opacity: 0;
+    background: radial-gradient(28rem circle at var(--mx) var(--my), color-mix(in oklch, var(--card-accent) 22%, transparent), transparent 60%);
+    transition: opacity var(--dur);
+  }
+  .card:hover { border-color: color-mix(in oklch, var(--card-accent) 45%, var(--border)); transform: translateY(-4px); }
+  .card:hover::before, .card:focus-within::before { opacity: 1; }
+  .card.wide { grid-column: 1 / -1; }
+  .card.wide article { grid-template-columns: 1.1fr 1fr; }
+
+  article { position: relative; z-index: 1; display: grid; height: 100%; }
+  .cover {
+    position: relative;
+    min-height: 13rem;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 30% 120%, color-mix(in oklch, var(--card-accent) 55%, transparent), transparent 60%),
+      linear-gradient(160deg, color-mix(in oklch, var(--card-accent) 18%, var(--bg-elev)), var(--bg-elev));
+    border-bottom: 1px solid var(--border);
+  }
+  .wide .cover { border-bottom: 0; border-right: 1px solid var(--border); min-height: 20rem; }
+  .orb {
+    position: absolute;
+    right: 12%;
+    top: 18%;
+    width: 9rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: conic-gradient(from 180deg, var(--card-accent), transparent 40%, var(--card-accent));
+    opacity: 0.7;
+    transition: transform 1.2s var(--ease-out);
+  }
+  .card:hover .orb { transform: rotate(160deg) scale(1.1); }
+  .index {
+    position: absolute;
+    left: 1.5rem;
+    bottom: 0.5rem;
+    font-size: clamp(4rem, 3rem + 4vw, 7rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.06em;
+    color: color-mix(in oklch, var(--text) 14%, transparent);
+  }
+
+  .body { display: grid; align-content: start; gap: var(--space-s); padding: var(--space-l); }
+  .wide .body { align-content: center; padding: var(--space-xl); }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; color: var(--text-subtle); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  h3 { font-size: var(--step-2); letter-spacing: -0.025em; font-weight: 650; }
+  .wide h3 { font-size: var(--step-3); }
+  .stretched::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; }
+  .stretched:focus-visible { outline: none; }
+  .stretched:focus-visible::after { outline: 2px solid var(--accent-2); outline-offset: -4px; border-radius: var(--radius-l); }
+  .summary { color: var(--text-muted); }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: var(--space-xs); }
+
+  .arrow {
+    position: absolute;
+    top: 1.1rem;
+    right: 1.1rem;
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    transition: transform var(--dur) var(--ease-out), background var(--dur);
+  }
+  .card:hover .arrow { transform: rotate(45deg); background: var(--text); color: var(--bg); }
+
+  @media (max-width: 48rem) {
+    .bento { grid-template-columns: 1fr; }
+    .card.wide article { grid-template-columns: 1fr; }
+    .wide .cover { border-right: 0; border-bottom: 1px solid var(--border); min-height: 13rem; }
+    .wide .body { padding: var(--space-l); }
+  }
+</style>
